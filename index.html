@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEROMANY | Interactive Cinema Museum - Aswan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #0a0a0a;
+            color: #e6d5a8;
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: all 0.3s;
+        }
+
+        /* اللغة الإنجليزية */
+        body.lang-en {
+            direction: ltr;
+            text-align: left;
+        }
+
+        body.lang-en .section-title:after {
+            margin: 0.5rem auto 0;
+        }
+
+        /* شريط ذهبي متحرك */
+        .gold-bar {
+            height: 3px;
+            background: linear-gradient(90deg, #0a0a0a, #ffd700, #b8860b, #ffd700, #0a0a0a);
+            background-size: 200% 100%;
+            animation: goldShine 3s linear infinite;
+        }
+
+        @keyframes goldShine {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        /* الهيدر */
+        header {
+            background: rgba(0, 0, 0, 0.95);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(218, 165, 32, 0.3);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #b8860b, #ffd700);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #0a0a0a;
+            transition: transform 0.3s;
+        }
+
+        .logo:hover {
+            transform: rotate(10deg) scale(1.05);
+        }
+
+        .logo-text h1 {
+            color: #ffd700;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .logo-text p {
+            color: #b8860b;
+            font-size: 0.8rem;
+        }
+
+        nav a {
+            color: #e6d5a8;
+            text-decoration: none;
+            margin: 0 1rem;
+            font-weight: 600;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: #ffd700;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ffd700;
+            transition: 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* أزرار التحكم */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .music-btn, .lang-btn {
+            background: rgba(0,0,0,0.7);
+            border: 1px solid #b8860b;
+            color: #ffd700;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .music-btn:hover, .lang-btn:hover {
+            background: #b8860b;
+            color: #0a0a0a;
+            transform: scale(1.05);
+        }
+
+        /* البطل */
+        .hero {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1005 100%);
+            text-align: center;
+            padding: 5rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><path fill="%23ffd700" d="M50,0 L61,35 L100,35 L70,57 L85,93 L50,70 L15,93 L30,57 L0,35 L39,35 Z"/></svg>') repeat;
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .hero h1 span {
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+
+        /* أقسام عامة */
+        .section {
+            padding: 4rem 5%;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-dark {
+            background: linear-gradient(135deg, #0d0d0d, #050505);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            position: relative;
+            color: #ffd700;
+        }
+
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffd700, transparent);
+            margin: 0.5rem auto 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* معرض الصور */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .gallery-card {
+            background: #111;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(218, 165, 32, 0.3);
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #ffd700;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.2);
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: 0.4s;
+        }
+
+        .gallery-placeholder {
+            background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #b8860b;
+            font-size: 1rem;
+            border: 2px dashed #b8860b;
+            text-align: center;
+        }
+
+        /* نموذج الحجز */
+        .booking-form {
+            background: #111;
+            border-radius: 30px;
+            padding: 2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            border: 1px solid rgba(218, 165, 32, 0.3);
+            transition: 0.3s;
+        }
+
+        .booking-form:hover {
+            border-color: #ffd700;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #ffd700;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 1rem;
+            background: #1a1a1a;
+            border: 1px solid #b8860b;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+            color: #e6d5a8;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .price-display {
+            background: linear-gradient(135deg, #1a1a1a, #0d0d0d);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border: 1px solid #b8860b;
+        }
+
+        .price-display h3 {
+            color: #ffd700;
+            font-size: 1.8rem;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #b8860b, #ffd700);
+            color: #0a0a0a;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .message.success {
+            background: rgba(0, 100, 0, 0.8);
+            color: #ffd700;
+            display: block;
+            border: 1px solid #ffd700;
+        }
+
+        .message.error {
+            background: rgba(100, 0, 0, 0.8);
+            color: #ff6666;
+            display: block;
+            border: 1px solid #ff6666;
+        }
+
+        /* الخدمات */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .service-card {
+            background: #111;
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(218, 165, 32, 0.3);
+            transition: 0.4s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .service-card h3 {
+            color: #ffd700;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            background: #050505;
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(218, 165, 32, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .section-title {
+                font-size: 1.8rem;
+            }
+            .controls {
+                margin-top: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_c6cba7c8a3.mp3?filename=ancient-egyptian-music-109009.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="gold-bar"></div>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo" id="logoContainer">
+                <img id="logoImage" src="" alt="Logo" style="width:100%; height:100%; object-fit:cover; border-radius:50%; display:none;">
+                <span id="logoText">S</span>
+            </div>
+            <div class="logo-text">
+                <h1>SEROMANY</h1>
+                <p id="subtitle">Interactive Cinema Museum - Aswan</p>
+            </div>
+        </div>
+        <nav>
+            <a href="#home" data-key="nav_home">Home</a>
+            <a href="#gallery" data-key="nav_gallery">Gallery</a>
+            <a href="#booking" data-key="nav_booking">Book Now</a>
+            <a href="#about" data-key="nav_about">About</a>
+        </nav>
+        <div class="controls">
+            <button class="music-btn" id="musicToggle">
+                <span>🎵</span> <span id="musicText">Play Music</span>
+            </button>
+            <button class="lang-btn" id="langToggle">
+                <span>🌐</span> <span id="langText">العربية</span>
+            </button>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <h1>Welcome to <span>SEROMANY</span></h1>
+        <p id="heroText">The time portal that takes you to the heart of the Pharaonic civilization.. An immersive experience combining cinema, history, and technology</p>
+    </section>
+
+    <section id="gallery" class="section">
+        <div class="container">
+            <h2 class="section-title" data-key="gallery_title">📍 Museum Gallery</h2>
+            <div class="gallery" id="galleryContainer">
+                <div class="gallery-card" id="img1">
+                    <div class="gallery-placeholder" data-key="placeholder1">📸 Image 1 - Add your image here</div>
+                </div>
+                <div class="gallery-card" id="img2">
+                    <div class="gallery-placeholder" data-key="placeholder2">📸 Image 2 - Add your image here</div>
+                </div>
+                <div class="gallery-card" id="img3">
+                    <div class="gallery-placeholder" data-key="placeholder3">📸 Image 3 - Add your image here</div>
+                </div>
+            </div>
+            <p style="text-align:center; margin-top:1rem; color:#b8860b;" data-key="gallery_note">✨ You can replace these with your own images ✨</p>
+        </div>
+    </section>
+
+    <section id="booking" class="section section-dark">
+        <div class="container">
+            <h2 class="section-title" data-key="booking_title">🎟️ Book Your Ticket Now</h2>
+            <div class="booking-form">
+                <form id="reservationForm">
+                    <div class="form-group">
+                        <label data-key="fullname_label">👤 Full Name</label>
+                        <input type="text" id="fullname" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label data-key="nationality_label">🌍 Nationality</label>
+                        <select id="nationality" required>
+                            <option value="" data-key="select_nationality">Select your nationality</option>
+                            <option value="egyptian" data-key="egyptian">🇪🇬 Egyptian</option>
+                            <option value="foreign" data-key="foreign">🌐 Foreign</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-key="email_label">📧 Email</label>
+                        <input type="email" id="email" required placeholder="example@mail.com">
+                    </div>
+                    <div class="form-group">
+                        <label data-key="phone_label">📞 Phone Number</label>
+                        <input type="tel" id="phone" required placeholder="Example: 010XXXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label data-key="tickets_label">🎫 Number of Tickets</label>
+                        <input type="number" id="tickets" min="1" value="1" required>
+                    </div>
+                    <div class="price-display" id="priceDisplay">
+                        <h3><span data-key="total_label">💰 Total Price:</span> <span id="totalPrice">500</span> <span id="currencyLabel">EGP</span></h3>
+                    </div>
+                    <button type="submit" class="btn-submit" data-key="book_btn">✨ Book Now ✨</button>
+                    <div id="formMessage" class="message"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <div class="container">
+            <h2 class="section-title" data-key="about_title">🏺 About SEROMANY</h2>
+            <div style="text-align: center; max-width: 900px; margin: 0 auto;">
+                <p id="aboutText" style="font-size: 1.1rem;"><strong style="color:#ffd700;">SEROMANY</strong> is an interactive cinematic museum located in the heart of <strong style="color:#ffd700;">Aswan</strong>, offering an immersive journey through time into the world of the Pharaohs.</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <h3 data-key="service1_title">🎬 3 Cinema Halls</h3>
+                    <p data-key="service1_desc">Immersive 360° experiences</p>
+                </div>
+                <div class="service-card">
+                    <h3 data-key="service2_title">🧩 Puzzle Rooms</h3>
+                    <p data-key="service2_desc">Be part of the story and solve secrets</p>
+                </div>
+                <div class="service-card">
+                    <h3 data-key="service3_title">🎁 Gifts & Certificates</h3>
+                    <p data-key="service3_desc">Souvenirs to remember your journey</p>
+                </div>
+                <div class="service-card">
+                    <h3 data-key="service4_title">🍽️ Restaurants & Cafes</h3>
+                    <p data-key="service4_desc">Pharaonic luxury atmosphere</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 <span style="color:#ffd700;">SEROMANY</span> - <span data-key="footer1">Interactive Cinema Museum, Aswan, Egypt</span></p>
+        <p style="font-size: 0.8rem; margin-top: 0.5rem;">📧 info@seromany.com | 📞 +20 XXX XXX XXX</p>
+    </footer>
+
+    <script>
+        // الأسعار
+        const PRICES = { egyptian: 500, foreign: 100 };
+        
+        // ========== نظام الترجمة ==========
+        const translations = {
+            ar: {
+                subtitle: "متحف سينمائي تفاعلي - أسوان",
+                nav_home: "الرئيسية",
+                nav_gallery: "المعرض",
+                nav_booking: "احجز الآن",
+                nav_about: "عن المشروع",
+                musicText: "تشغيل الموسيقى",
+                langText: "English",
+                heroText: "البوابة الزمنية التي تنقلك إلى قلب الحضارة الفرعونية.. تجربة غامرة تجمع بين السينما والتاريخ والتكنولوجيا",
+                gallery_title: "📍 معرض الصور",
+                placeholder1: "📸 صورة 1 - ضع صورتك هنا",
+                placeholder2: "📸 صورة 2 - ضع صورتك هنا",
+                placeholder3: "📸 صورة 3 - ضع صورتك هنا",
+                gallery_note: "✨ يمكنك تغيير هذه الصور بالصور الخاصة بك ✨",
+                booking_title: "🎟️ احجز تذكرتك الآن",
+                fullname_label: "👤 الاسم بالكامل",
+                nationality_label: "🌍 الجنسية",
+                select_nationality: "اختر جنسيتك",
+                egyptian: "🇪🇬 مصري",
+                foreign: "🌐 أجنبي",
+                email_label: "📧 البريد الإلكتروني",
+                phone_label: "📞 رقم الهاتف",
+                tickets_label: "🎫 عدد التذاكر",
+                total_label: "💰 السعر الإجمالي:",
+                book_btn: "✨ احجز الآن ✨",
+                about_title: "🏺 عن SEROMANY",
+                aboutText: "مشروع <strong style='color:#ffd700;'>SEROMANY</strong> هو متحف سينمائي تفاعلي يقع في قلب <strong style='color:#ffd700;'>أسوان</strong>، يقدم تجربة غامرة تأخذ الزائر في رحلة عبر الزمن إلى عالم الفراعنة.",
+                service1_title: "🎬 3 قاعات سينمائية",
+                service1_desc: "تجارب غامرة بتقنية 360 درجة",
+                service2_title: "🧩 غرف ألغاز",
+                service2_desc: "كن جزءاً من القصة وحل الأسرار",
+                service3_title: "🎁 هدايا وشهادات",
+                service3_desc: "تذكار يحمل معك ذكري الرحلة",
+                service4_title: "🍽️ مطاعم وكافيهات",
+                service4_desc: "أجواء فرعونية فاخرة",
+                footer1: "متحف سينمائي تفاعلي، أسوان، مصر",
+                success_msg: "✅ Your booking has been received successfully!",
+                success_email: "📧 Confirmation sent to",
+                success_amount: "💰 Amount due:",
+                success_contact: "📞 We will contact you at",
+                success_thanks: "🙏 Thank you for choosing SEROMANY",
+                error_nationality: "❌ Please select your nationality"
+            },
+            en: {
+                subtitle: "Interactive Cinema Museum - Aswan",
+                nav_home: "Home",
+                nav_gallery: "Gallery",
+                nav_booking: "Book Now",
+                nav_about: "About",
+                musicText: "Play Music",
+                langText: "العربية",
+                heroText: "The time portal that takes you to the heart of the Pharaonic civilization.. An immersive experience combining cinema, history, and technology",
+                gallery_title: "📍 Museum Gallery",
+                placeholder1: "📸 Image 1 - Add your image here",
+                placeholder2: "📸 Image 2 - Add your image here",
+                placeholder3: "📸 Image 3 - Add your image here",
+                gallery_note: "✨ You can replace these with your own images ✨",
+                booking_title: "🎟️ Book Your Ticket Now",
+                fullname_label: "👤 Full Name",
+                nationality_label: "🌍 Nationality",
+                select_nationality: "Select your nationality",
+                egyptian: "🇪🇬 Egyptian",
+                foreign: "🌐 Foreign",
+                email_label: "📧 Email",
+                phone_label: "📞 Phone Number",
+                tickets_label: "🎫 Number of Tickets",
+                total_label: "💰 Total Price:",
+                book_btn: "✨ Book Now ✨",
+                about_title: "🏺 About SEROMANY",
+                aboutText: "<strong style='color:#ffd700;'>SEROMANY</strong> is an interactive cinematic museum located in the heart of <strong style='color:#ffd700;'>Aswan</strong>, offering an immersive journey through time into the world of the Pharaohs.",
+                service1_title: "🎬 3 Cinema Halls",
+                service1_desc: "Immersive 360° experiences",
+                service2_title: "🧩 Puzzle Rooms",
+                service2_desc: "Be part of the story and solve secrets",
+                service3_title: "🎁 Gifts & Certificates",
+                service3_desc: "Souvenirs to remember your journey",
+                service4_title: "🍽️ Restaurants & Cafes",
+                service4_desc: "Pharaonic luxury atmosphere",
+                footer1: "Interactive Cinema Museum, Aswan, Egypt",
+                success_msg: "✅ Your booking has been received successfully!",
+                success_email: "📧 Confirmation sent to",
+                success_amount: "💰 Amount due:",
+                success_contact: "📞 We will contact you at",
+                success_thanks: "🙏 Thank you for choosing SEROMANY",
+                error_nationality: "❌ Please select your nationality"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function updateLanguage(lang) {
+            currentLang = lang;
+            document.body.classList.toggle('lang-en', lang === 'en');
+            document.body.classList.toggle('lang-ar', lang === 'ar');
+            document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[lang][key]) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = translations[lang][key];
+                    } else if (el.tagName === 'OPTION') {
+                        el.textContent = translations[lang][key];
+                    } else {
+                        el.textContent = translations[lang][key];
+                    }
+                }
+            });
+            
+            document.getElementById('subtitle').textContent = translations[lang].subtitle;
+            document.getElementById('musicText').textContent = translations[lang].musicText;
+            document.getElementById('langText').textContent = translations[lang].langText;
+            document.getElementById('heroText').textContent = translations[lang].heroText;
+            document.getElementById('aboutText').innerHTML = translations[lang].aboutText;
+            
+            const selectNationality = document.querySelector('#nationality option[value=""]');
+            if (selectNationality) selectNationality.textContent = translations[lang].select_nationality;
+            const egyptianOpt = document.querySelector('#nationality option[value="egyptian"]');
+            if (egyptianOpt) egyptianOpt.textContent = translations[lang].egyptian;
+            const foreignOpt = document.querySelector('#nationality option[value="foreign"]');
+            if (foreignOpt) foreignOpt.textContent = translations[lang].foreign;
+            
+            updatePrice();
+        }
+
+        document.getElementById('langToggle').addEventListener('click', () => {
+            const newLang = currentLang === 'en' ? 'ar' : 'en';
+            updateLanguage(newLang);
+        });
+
+        // ========== الموسيقى ==========
+        const music = document.getElementById('bgMusic');
+        let isPlaying = false;
+        document.getElementById('musicToggle').addEventListener('click', () => {
+            if (isPlaying) {
+                music.pause();
+                isPlaying = false;
+                document.getElementById('musicText').textContent = translations[currentLang].musicText;
+            } else {
+                music.play().catch(e => console.log('Audio play failed:', e));
+                isPlaying = true;
+                document.getElementById('musicText').textContent = translations[currentLang].musicText === 'Play Music' ? '🔇 Stop' : '🔇 إيقاف';
+            }
+        });
+
+        // ========== نظام الحجز ==========
+        const nationalitySelect = document.getElementById('nationality');
+        const ticketsInput = document.getElementById('tickets');
+        const totalPriceSpan = document.getElementById('totalPrice');
+        const currencyLabel = document.getElementById('currencyLabel');
+        const formEl = document.getElementById('reservationForm');
+        const messageDiv = document.getElementById('formMessage');
+
+        function updatePrice() {
+            const nationality = nationalitySelect.value;
+            const tickets = parseInt(ticketsInput.value) || 1;
+            
+            if (nationality === 'egyptian') {
+                totalPriceSpan.innerText = PRICES.egyptian * tickets;
+                currencyLabel.textContent = currentLang === 'ar' ? 'جنيه مصري' : 'EGP';
+            } else if (nationality === 'foreign') {
+                totalPriceSpan.innerText = PRICES.foreign * tickets;
+                currencyLabel.textContent = currentLang === 'ar' ? 'دولار أمريكي' : 'USD';
+            } else {
+                totalPriceSpan.innerText = '0';
+            }
+        }
+
+        nationalitySelect.addEventListener('change', updatePrice);
+        ticketsInput.addEventListener('input', updatePrice);
+
+        formEl.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fullname = document.getElementById('fullname').value;
+            const nationality = nationalitySelect.value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const tickets = ticketsInput.value;
+            const totalPrice = totalPriceSpan.innerText;
+            const currency = nationality === 'egyptian' ? (currentLang === 'ar' ? 'جنيه مصري' : 'EGP') : (currentLang === 'ar' ? 'دولار أمريكي' : 'USD');
+            
+            if (!nationality) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = translations[currentLang].error_nationality;
+                return;
+            }
+            
+            messageDiv.className = 'message success';
+            messageDiv.innerHTML = `${translations[currentLang].success_msg} ${fullname}!<br>
+            ${translations[currentLang].success_email} ${email}<br>
+            ${translations[currentLang].success_amount} ${totalPrice} ${currency}<br>
+            ${translations[currentLang].success_contact} ${phone}<br>
+            ${translations[currentLang].success_thanks}`;
+        });
+
+        // ========== ظهور الأقسام بالتمرير ==========
+        const sections = document.querySelectorAll('.section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        sections.forEach(section => observer.observe(section));
+
+        // ========== إضافة الصور واللوجو ==========
+        // غير logoImagePath إلى مسار صورتك
+        const logoImagePath = "";  // مثال: "logo.png"
+        if (logoImagePath) {
+            document.getElementById('logoImage').src = logoImagePath;
+            document.getElementById('logoImage').style.display = 'block';
+            document.getElementById('logoText').style.display = 'none';
+        }
+        
+        // غير مسارات الصور هنا
+        const galleryImages = ["", "", ""];
+        const galleryDivs = ['img1', 'img2', 'img3'];
+        for (let i = 0; i < galleryImages.length; i++) {
+            if (galleryImages[i]) {
+                const card = document.getElementById(galleryDivs[i]);
+                card.innerHTML = `<img src="${galleryImages[i]}" alt="Gallery ${i+1}" class="gallery-img">`;
+            }
+        }
+
+        updateLanguage('en');
+    </script>
+</body>
+</html>
+<audio id="bgMusic" loop preload="auto">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+</audio>
